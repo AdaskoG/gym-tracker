@@ -29,7 +29,7 @@ export default function ProgressCharts({ sessions }) {
   }
 
   function getChartData(exerciseId) {
-    const weeks = [9, 10, 11, 12]
+    const weeks = Array.from({length: 16}, (_, i) => i + 1)
     return weeks.map(week => {
       const weekLogs = allLogs.filter(l => l.exercise_id === exerciseId && l.week === week)
       if (!weekLogs.length) return { week: `W${week}`, weight: null, reps: null, rir: null }
