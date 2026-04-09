@@ -60,7 +60,7 @@ export default function App() {
         <div className="header-top">
           <h1 className="app-title">IRON<span>LOG</span></h1>
           <div className="week-selector">
-            {[9,10,11,12].map(w => (
+            {Array.from({length: 16}, (_, i) => i + 1).map(w => (
               <button
                 key={w}
                 className={`week-btn ${currentWeek === w ? 'active' : ''}`}
