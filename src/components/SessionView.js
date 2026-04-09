@@ -10,7 +10,27 @@ export default function SessionView({ session, exercises, currentWeek }) {
   const [restSeconds, setRestSeconds] = useState(0)
 
   useEffect(() => {
-    if (exercises.length > 0) loadExistingLogs()
+    if (exercises.length === 0) return
+    async function fetchLogs() {
+      const exIds = exercises.map(e => e.id)
+      const { data } = await supabase
+        .from('workout_logs')
+        .select('*')
+        .in('exercise_id', exIds)
+        .eq('week', currentWeek)
+      if (!data) return
+      const byKey = {}
+      data.forEach(log => { byKey[`${log.exercise_id}_${log.set_number}`] = log })
+      setSavedLogs(byKey)
+      const prefilled = {}
+      data.forEach(log => {
+        prefilled[`${log.exercise_id}_${log.set_number}`] = {
+          reps: log.reps_done ?? '', weight: log.weight_used ?? '', rir: log.rir ?? ''
+        }
+      })
+      setLogs(prefilled)
+    }
+    fetchLogs()
   }, [exercises, currentWeek])
 
   // Rest timer
@@ -21,28 +41,7 @@ export default function SessionView({ session, exercises, currentWeek }) {
     return () => clearTimeout(id)
   }, [restSeconds, restTimer])
 
-  async function loadExistingLogs() {
-    const exIds = exercises.map(e => e.id)
-    const { data } = await supabase
-      .from('workout_logs')
-      .select('*')
-      .in('exercise_id', exIds)
-      .eq('week', currentWeek)
-    if (!data) return
-    const byKey = {}
-    data.forEach(log => {
-      const key = `${log.exercise_id}_${log.set_number}`
-      byKey[key] = log
-    })
-    setSavedLogs(byKey)
-    // Pre-fill local state
-    const prefilled = {}
-    data.forEach(log => {
-      const key = `${log.exercise_id}_${log.set_number}`
-      prefilled[key] = { reps: log.reps_done ?? '', weight: log.weight_used ?? '', rir: log.rir ?? '' }
-    })
-    setLogs(prefilled)
-  }
+
 
   function handleInput(exerciseId, setNum, field, value) {
     const key = `${exerciseId}_${setNum}`
